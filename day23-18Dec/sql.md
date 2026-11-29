@@ -31,3 +31,27 @@
 ```
 
 ---
+
+---
+
+## Practice
+
+Solve these yourself. Interviewers ask them with dates and "latest per group". Use `Employees(employee_id, name, hire_date)` and `Orders(order_id, customer_id, order_date)`.
+
+### Task 1. Employees hired during the current year.
+
+```sql
+
+```
+
+### Task 2. Orders placed in the last 7 days.
+
+```sql
+
+```
+
+### Task 3. The earliest order placed by each customer.
+
+```sql
+
+```

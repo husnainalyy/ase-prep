@@ -45,3 +45,27 @@
 ```
 
 ---
+
+---
+
+## Practice
+
+Solve these yourself. Interviewers ask them on a sales table. Use `Orders(order_id, customer_id, order_date)`, `OrderItems(order_id, product_id, quantity, price)`, and `Products(product_id, product_name)`.
+
+### Task 1. Total sales for each year and month, latest month first.
+
+```sql
+
+```
+
+### Task 2. Customers who placed exactly one order.
+
+```sql
+
+```
+
+### Task 3. The product that brought in the most revenue.
+
+```sql
+
+```

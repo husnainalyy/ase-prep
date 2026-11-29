@@ -45,3 +45,27 @@
 ```
 
 ---
+
+---
+
+## Practice
+
+Solve these yourself. Interviewers ask them with a CTE, `ROW_NUMBER`, and `CASE`. Use `Employees(employee_id, name, salary, email, department_id)` and `Orders(order_id, customer_id, order_date)`.
+
+### Task 1. With a CTE, list the employees in departments that have more people than the average department.
+
+```sql
+
+```
+
+### Task 2. With `ROW_NUMBER`, keep only the latest order for each customer.
+
+```sql
+
+```
+
+### Task 3. With `CASE`, label each salary `Below average` or `Average or above`, compared with the company average.
+
+```sql
+
+```

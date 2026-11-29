@@ -45,3 +45,27 @@
 ```
 
 ---
+
+---
+
+## Practice
+
+Solve these yourself. Interviewers ask them as a comparison against the manager or the department. Use `Employees(employee_id, name, salary, department_id, manager_id)`.
+
+### Task 1. Employees who earn less than their manager.
+
+```sql
+
+```
+
+### Task 2. The lowest salary in each department, and the employees who earn it.
+
+```sql
+
+```
+
+### Task 3. Employees who earn the highest salary in their own department.
+
+```sql
+
+```

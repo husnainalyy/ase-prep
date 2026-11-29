@@ -39,3 +39,27 @@
 ```
 
 ---
+
+---
+
+## Practice
+
+Solve these yourself. Interviewers ask them as a first join. Use the Employees and Departments tables from the setup above.
+
+### Task 1. Name and salary of every employee in the department named Sales.
+
+```sql
+
+```
+
+### Task 2. Each department name with the average salary of its employees. Leave out departments that have no employees.
+
+```sql
+
+```
+
+### Task 3. Employees whose department name contains the letter a.
+
+```sql
+
+```

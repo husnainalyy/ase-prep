@@ -35,3 +35,27 @@
 ```
 
 ---
+
+---
+
+## Practice
+
+Solve these yourself on the e-commerce tables above. Use `Customers(customer_id, name)`, `Orders(order_id, customer_id)`, `OrderItems(order_id, product_id, quantity, price)`, and `Products(product_id, product_name)`.
+
+### Task 1. The total revenue of each product.
+
+```sql
+
+```
+
+### Task 2. Customers who spent more than the average customer.
+
+```sql
+
+```
+
+### Task 3. The single order with the highest total.
+
+```sql
+
+```

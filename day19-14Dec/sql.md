@@ -45,3 +45,27 @@
 ```
 
 ---
+
+---
+
+## Practice
+
+Solve these yourself. Interviewers ask them with `GROUP BY` and `HAVING` on repeated values. Use `Customers(customer_id, name, email, phone)`.
+
+### Task 1. Phone numbers that appear on more than one customer.
+
+```sql
+
+```
+
+### Task 2. Names that appear more than once.
+
+```sql
+
+```
+
+### Task 3. Emails that appear exactly once.
+
+```sql
+
+```
