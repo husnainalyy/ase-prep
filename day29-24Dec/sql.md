@@ -1,56 +1,49 @@
 # Day 29 — SQL
 
-**Topic:** Database Design and Query Challenges
+**Topic:** Lists, matches, and points
+
+The latest time a bike was used is `MAX(end_time)` per bike.
+
+Cities in one cell: `GROUP_CONCAT(city ORDER BY city SEPARATOR ', ')` grouped by state.
+
+A league table is arithmetic plus a sort. A win is 3 points and a draw is 1. Goal difference is goals for minus goals against. Sort by points, goal difference, then goals for.
+
+Every home-and-away match is a self join of teams where the two ids differ. Each pair appears twice, once in each direction.
 
 ---
 
-## 1. Given an ER diagram for a university system, create the required tables and write queries to retrieve students with their enrolled courses.
+## LeetCode
 
-### Answer
+Write the query in the block. Paste it into LeetCode, choose MySQL, and submit.
+After today: 74 easy, 44 medium.
 
+### 1. 2687. Bikes Last Time Used
 
-
-### Code
+Easy. Each ride has a bike and an end time. Return each bike and the latest time it was used. `MAX(end_time)` grouped by bike.
 
 ```sql
 
 ```
 
----
+### 2. 3198. Find Cities in Each State
 
-## 2. Design an employee-department-project database schema and write a query to retrieve employees assigned to multiple projects.
-
-### Answer
-
-
-
-### Code
+Easy. Group cities by state. Return the state and the city names in one cell, in alphabetical order. `GROUP_CONCAT(city ORDER BY city SEPARATOR ', ')`.
 
 ```sql
 
 ```
 
----
+### 3. 3246. Premier League Table Ranking
 
----
-
-## Practice
-
-Solve these yourself. Interviewers ask them as a small design plus one query.
-
-### Task 1. A library lends books to members. Create tables for books, members, and loans, then write a query for members who currently have an overdue book.
+Easy. A win is 3 points and a draw is 1. Goal difference is goals for minus goals against. Sort by points, then goal difference, then goals for, all high to low. Read the team-name tie-break on the sample.
 
 ```sql
 
 ```
 
-### Task 2. On the university schema from question 1, find students enrolled in more than three courses.
+### 4. 2339. All the Matches of the League
 
-```sql
-
-```
-
-### Task 3. On the employee schema from question 2, find projects that have more than two employees from the same department.
+Easy. `Teams(team_id, team_name)`. Every team plays every other team at home. Pair the table with itself where the two ids differ. Return home team, away team, and the two names.
 
 ```sql
 

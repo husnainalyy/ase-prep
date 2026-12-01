@@ -1,70 +1,55 @@
 # Day 28 — SQL
 
-**Topic:** Real-World Database Scenarios
+**Topic:** Pivot and a label from an average
+
+Consecutive empty seats: self join seats whose ids differ by 1 and both are free. Return each id once.
+
+A pivot turns month rows into month columns:
+
+```sql
+SUM(CASE WHEN month = 'Jan' THEN revenue END) AS Jan_Revenue
+```
+
+One `SUM(CASE ...)` per month, grouped by department id.
+
+Weather in November 2019: average `weather_state` per country. 15 or below is Cold, 25 or above is Hot, otherwise Warm. Use `CASE` on the average.
+
+Counting ranking rows per artist is `COUNT(*)` grouped by artist.
 
 ---
 
-## 1. Calculate monthly sales.
+## LeetCode
 
-### Answer
+Write the query in the block. Paste it into LeetCode, choose MySQL, and submit.
+After today: 70 easy, 44 medium.
 
+### 1. 603. Consecutive Available Seats
 
-
-### Code
+Easy. `Cinema(seat_id, free)`. `free` is 1 when the seat is empty. Return seat ids that are empty and next to another empty seat. A seat is next to another when the ids differ by 1. Sort the ids.
 
 ```sql
 
 ```
 
----
+### 2. 1179. Reformat Department Table
 
-## 2. Find customers who have placed more than five orders.
-
-### Answer
-
-
-
-### Code
+Easy. `Department(id, revenue, month)`. `month` is `Jan` through `Dec`. Return one row per id, with a column per month. `SUM(CASE WHEN month = 'Jan' THEN revenue END)` and the same for the other months.
 
 ```sql
 
 ```
 
----
+### 3. 1294. Weather Type in Each Country
 
-## 3. Find the second most purchased product by quantity.
-
-### Answer
-
-
-
-### Code
+Easy. `Countries(country_id, country_name)` and `Weather(country_id, weather_state, day)`. Use November 2019 only. Cold when the average `weather_state` is 15 or less, Hot when it is 25 or more, otherwise Warm.
 
 ```sql
 
 ```
 
----
+### 4. 2669. Count Artist Occurrences On Spotify Ranking List
 
----
-
-## Practice
-
-Solve these yourself. Interviewers ask them on a sales table. Use `Orders(order_id, customer_id, order_date)`, `OrderItems(order_id, product_id, quantity, price)`, and `Products(product_id, product_name)`.
-
-### Task 1. Total sales for each year and month, latest month first.
-
-```sql
-
-```
-
-### Task 2. Customers who placed exactly one order.
-
-```sql
-
-```
-
-### Task 3. The product that brought in the most revenue.
+Easy. The ranking table lists artists, and the same artist can appear on many rows. Count the rows per artist and sort by that count descending, then artist.
 
 ```sql
 

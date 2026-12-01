@@ -121,6 +121,117 @@ ORDER BY salary DESC;
 
 ---
 
+## 4. Sort by a second column when the first one ties.
+
+### Answer
+
+`ORDER BY` can list more than one column. The first column sorts the rows. The next column sorts only the rows that tied on the first.
+
+- `ORDER BY department_id, salary DESC` groups the departments from low id to high id. Inside one department the larger salary comes first.
+- Department 10 ties on the first column. Alina is 75000, Usman is 55000, and Ali is 40000, so that is the order inside department 10.
+- A word written after one column applies to that column only. `DESC` on salary does not change the department sort. The department sort stays low to high because no word is written after it.
+- The same shape sorts medals: gold high to low, then silver, then bronze, and a last column for the country name from A to Z.
+
+### Interview
+
+I break a tie with a second column: `SELECT * FROM Employees ORDER BY department_id, salary DESC`. The department decides the big order. Salary decides the order inside one department. Each column gets its own `ASC` or `DESC`.
+
+#### Example
+
+```sql
+SELECT name, salary, department_id
+FROM Employees
+ORDER BY department_id, salary DESC;
+```
+
+| name   | salary | department_id |
+| ------ | ------ | ------------- |
+| Alina  | 75000  | 10            |
+| Usman  | 55000  | 10            |
+| Ali    | 40000  | 10            |
+| Sara   | 90000  | 20            |
+| Bilal  | 60000  | 20            |
+| Hassan | 30000  | 30            |
+| Hina   | 48000  | 40            |
+
+---
+
+## 5. Match text with REGEXP.
+
+### Answer
+
+`REGEXP` keeps a row when the text matches a pattern. `LIKE` has `%` and `_`. `REGEXP` has a larger set of marks.
+
+- `^` means the start of the text. `$` means the end.
+- `name REGEXP '^A'` keeps names that start with A. On this table that is Ali and Alina.
+- `[A-Za-z]` means one letter. `[0-9]` means one digit. A list inside `[]` means one character from that list.
+- `*` means the piece just before it can repeat, including zero times. `[A-Za-z0-9_.-]*` means letters, digits, `_`, `.`, or `-`, any number of them.
+- A plain `.` in a pattern means any one character. A real dot is written `\\.`.
+- On a typical MySQL collation the test ignores case, so `^A` matches `ali` too.
+- A mail that starts with a letter, then only those characters, and ends with `@leetcode.com`, is one pattern built from these marks: `'^[A-Za-z][A-Za-z0-9_.-]*@leetcode\\.com$'`.
+
+### Interview
+
+I use `REGEXP` when `LIKE` is too small for the rule. `^` is the start and `$` is the end. Brackets list the allowed characters, and `*` lets that list repeat. A real dot in the pattern is written `\\.`.
+
+#### Example
+
+```sql
+SELECT name
+FROM Employees
+WHERE name REGEXP '^A';
+```
+
+| name  |
+| ----- |
+| Ali   |
+| Alina |
+
+---
+
+## 6. Change stored rows with UPDATE and IF.
+
+### Answer
+
+`UPDATE` writes new values into the table. `SELECT` only reads.
+
+- `SET` names the column and the new value.
+- `IF` has three parts: a test, the value when the test is true, and the value when it is false. `IF(sex = 'm', 'f', 'm')` turns `m` into `f` and every other value into `m`.
+- `WHERE` limits which rows change. With no `WHERE`, every row is updated.
+- A `SELECT` with `IF` shows the new value and leaves the table as it is. Run that first when you want to see the swap.
+
+Use this small table for the swap.
+
+| id | name  | sex |
+| -- | ----- | --- |
+| 1  | Ali   | m   |
+| 2  | Sara  | f   |
+| 3  | Bilal | m   |
+
+### Interview
+
+I swap two stored values with `UPDATE` and `IF`: `UPDATE Staff SET sex = IF(sex = 'm', 'f', 'm')`. `IF` picks `f` when the current value is `m`, and `m` otherwise. I check the swap with a `SELECT` before I write it.
+
+#### Example
+
+```sql
+SELECT name, IF(sex = 'm', 'f', 'm') AS swapped
+FROM Staff;
+```
+
+| name  | swapped |
+| ----- | ------- |
+| Ali   | f       |
+| Sara  | m       |
+| Bilal | f       |
+
+```sql
+UPDATE Staff
+SET sex = IF(sex = 'm', 'f', 'm');
+```
+
+---
+
 ## Practice
 
 Solve these yourself on the table above. Interviewers ask them with `WHERE`, `IN`, `LIKE`, `ORDER BY`, and `LIMIT`.
@@ -150,4 +261,42 @@ SELECT *
 FROM employees
 ORDER BY salary
 LIMIT 3;
+```
+
+---
+
+## LeetCode
+
+The words above are enough for these four. Write each query yourself, then paste it into LeetCode and choose MySQL.
+
+### 1. 2377. Sort the Olympic Table
+
+Easy. `Olympic` has the country and its gold, silver, and bronze counts. Sort by gold, then silver, then bronze, all high to low. Break a remaining tie by country name from A to Z.
+
+```sql
+
+```
+
+### 2. 620. Not Boring Movies
+
+Easy. `Cinema(id, movie, description, rating)`. Keep rows with an odd id whose description is not `boring`. Sort by rating from high to low.
+
+```sql
+
+```
+
+### 3. 1517. Find Users With Valid E-Mails
+
+Easy. `Users(user_id, name, mail)`. Keep users whose mail starts with a letter, then contains only letters, digits, `_`, `.`, or `-`, and ends with `@leetcode.com`.
+
+```sql
+
+```
+
+### 4. 627. Swap Sex of Employees
+
+Easy. `Salary(id, name, sex, salary)`. Swap `m` and `f` in the stored sex column.
+
+```sql
+
 ```
