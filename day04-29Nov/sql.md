@@ -1,273 +1,81 @@
 # Day 4 — SQL
 
-**Topic:** Basic SELECT Queries
+**Topic:** Lists, limits, patterns, and updates
 
-Use this table for the queries below.
-
-| employee_id | name   | salary | department_id |
-| ----------- | ------ | ------ | ------------- |
-| 1           | Ali    | 40000  | 10            |
-| 2           | Bilal  | 60000  | 20            |
-| 3           | Alina  | 75000  | 10            |
-| 4           | Hassan | 30000  | 30            |
-| 5           | Sara   | 90000  | 20            |
-| 6           | Usman  | 55000  | 10            |
-| 7           | Hina   | 48000  | 40            |
+The theory below is the whole toolset for today. The LeetCode problems come after it.
 
 ---
 
-## 1. Retrieve employees whose department IDs are in a given list.
+## Theory
 
-### Answer
+### IN
 
-`IN` keeps a row when the column matches any value in a list. It is the short form of several `OR` tests.
+`IN` keeps a row when the column matches any value in a list. The list sits in parentheses, and the values are separated by commas.
 
-- `WHERE department_id IN (10, 20)` keeps department 10 and department 20.
-- The same test written out is `department_id = 10 OR department_id = 20`.
-- A department that is not in the list is dropped. Here 30 and 40 are dropped.
-- The list goes inside parentheses, and the values are separated by commas.
-- On this table Ali, Bilal, Alina, Sara, and Usman pass. Hassan and Hina do not.
-
-### Interview
-
-I use `IN` for a list of allowed values: `SELECT * FROM Employees WHERE department_id IN (10, 20)`. That is the same as checking 10 or 20. The result is Ali, Bilal, Alina, Sara, and Usman.
-
-#### Example
+- `department_id IN (10, 20)` is the short form of `department_id = 10 OR department_id = 20`.
+- A value that is absent from the list fails the test.
+- `NOT IN` keeps the rows that match none of the listed values.
 
 ```sql
-SELECT *
-FROM Employees
-WHERE department_id IN (10, 20);
+WHERE department_id IN (10, 20)
 ```
 
-| employee_id | name  | salary | department_id |
-| ----------- | ----- | ------ | ------------- |
-| 1           | Ali   | 40000  | 10            |
-| 2           | Bilal | 60000  | 20            |
-| 3           | Alina | 75000  | 10            |
-| 5           | Sara  | 90000  | 20            |
-| 6           | Usman | 55000  | 10            |
+### ORDER BY with several columns
 
----
+`ORDER BY` can list more than one column. The first column sorts the rows. Each later column sorts only the rows that tied on the columns before it.
 
-## 2. Retrieve the first six records from a table.
+- A direction word applies to the column it follows. `ORDER BY gold DESC, silver DESC, bronze DESC, country` sorts the three medal columns high to low, then the country from A to Z.
+- With no direction word, that column sorts low to high.
+- Sorting does not drop rows.
 
-### Answer
+### LIMIT
 
-`LIMIT` stops the result after a set number of rows. `LIMIT 6` returns six rows and leaves the rest out.
+`LIMIT` stops the result after a set number of rows. It is the last clause, after `WHERE` and `ORDER BY`.
 
-- `LIMIT` comes at the end of the query, after `WHERE` and `ORDER BY` if those are present.
-- There is no `WHERE` here, so every row is eligible, and only the first six are returned.
-- On this table Hina is the seventh row, so she is left out.
-- Without `ORDER BY`, the database chooses which rows count as first. Add `ORDER BY` when "first" must mean a real order, such as the six highest salaries.
-- `LIMIT` is the MySQL form. SQL Server writes `SELECT TOP 6`, and standard SQL can write `FETCH FIRST 6 ROWS ONLY`.
-
-### Interview
-
-In MySQL I cap the result with `LIMIT`: `SELECT * FROM Employees LIMIT 6`. That returns six rows. If I need a defined order, I add `ORDER BY` before `LIMIT`. On this table the seventh employee, Hina, is left out.
-
-#### Example
+- `LIMIT 6` returns six rows.
+- With no `ORDER BY`, the database chooses which rows count as first.
+- Put `ORDER BY` first when "first" has to mean a real order, such as the lowest salaries or the highest rating.
 
 ```sql
-SELECT *
-FROM Employees
-LIMIT 6;
-```
-
-| employee_id | name   | salary | department_id |
-| ----------- | ------ | ------ | ------------- |
-| 1           | Ali    | 40000  | 10            |
-| 2           | Bilal  | 60000  | 20            |
-| 3           | Alina  | 75000  | 10            |
-| 4           | Hassan | 30000  | 30            |
-| 5           | Sara   | 90000  | 20            |
-| 6           | Usman  | 55000  | 10            |
-
----
-
-## 3. Retrieve employees in descending order of salary.
-
-### Answer
-
-`ORDER BY` sorts the rows. `DESC` sorts from high to low.
-
-- `ORDER BY salary DESC` puts the largest salary first.
-- `ASC` sorts from low to high. If you write neither word, the sort is ascending, so say `DESC` when you want the largest first.
-- Sorting does not remove rows. Every employee is still in the result.
-- The sort is applied to the rows that passed `WHERE`. This query has no `WHERE`, so all seven are sorted.
-- On this table Sara is first at 90000 and Hassan is last at 30000.
-
-### Interview
-
-I sort with `ORDER BY` and use `DESC` for high to low: `SELECT * FROM Employees ORDER BY salary DESC`. Sara comes first and Hassan comes last. Leaving out `DESC` would put the smallest salary first.
-
-#### Example
-
-```sql
-SELECT *
-FROM Employees
-ORDER BY salary DESC;
-```
-
-| employee_id | name   | salary | department_id |
-| ----------- | ------ | ------ | ------------- |
-| 5           | Sara   | 90000  | 20            |
-| 3           | Alina  | 75000  | 10            |
-| 2           | Bilal  | 60000  | 20            |
-| 6           | Usman  | 55000  | 10            |
-| 7           | Hina   | 48000  | 40            |
-| 1           | Ali    | 40000  | 10            |
-| 4           | Hassan | 30000  | 30            |
-
----
-
-## 4. Sort by a second column when the first one ties.
-
-### Answer
-
-`ORDER BY` can list more than one column. The first column sorts the rows. The next column sorts only the rows that tied on the first.
-
-- `ORDER BY department_id, salary DESC` groups the departments from low id to high id. Inside one department the larger salary comes first.
-- Department 10 ties on the first column. Alina is 75000, Usman is 55000, and Ali is 40000, so that is the order inside department 10.
-- A word written after one column applies to that column only. `DESC` on salary does not change the department sort. The department sort stays low to high because no word is written after it.
-- The same shape sorts medals: gold high to low, then silver, then bronze, and a last column for the country name from A to Z.
-
-### Interview
-
-I break a tie with a second column: `SELECT * FROM Employees ORDER BY department_id, salary DESC`. The department decides the big order. Salary decides the order inside one department. Each column gets its own `ASC` or `DESC`.
-
-#### Example
-
-```sql
-SELECT name, salary, department_id
-FROM Employees
-ORDER BY department_id, salary DESC;
-```
-
-| name   | salary | department_id |
-| ------ | ------ | ------------- |
-| Alina  | 75000  | 10            |
-| Usman  | 55000  | 10            |
-| Ali    | 40000  | 10            |
-| Sara   | 90000  | 20            |
-| Bilal  | 60000  | 20            |
-| Hassan | 30000  | 30            |
-| Hina   | 48000  | 40            |
-
----
-
-## 5. Match text with REGEXP.
-
-### Answer
-
-`REGEXP` keeps a row when the text matches a pattern. `LIKE` has `%` and `_`. `REGEXP` has a larger set of marks.
-
-- `^` means the start of the text. `$` means the end.
-- `name REGEXP '^A'` keeps names that start with A. On this table that is Ali and Alina.
-- `[A-Za-z]` means one letter. `[0-9]` means one digit. A list inside `[]` means one character from that list.
-- `*` means the piece just before it can repeat, including zero times. `[A-Za-z0-9_.-]*` means letters, digits, `_`, `.`, or `-`, any number of them.
-- A plain `.` in a pattern means any one character. A real dot is written `\\.`.
-- On a typical MySQL collation the test ignores case, so `^A` matches `ali` too.
-- A mail that starts with a letter, then only those characters, and ends with `@leetcode.com`, is one pattern built from these marks: `'^[A-Za-z][A-Za-z0-9_.-]*@leetcode\\.com$'`.
-
-### Interview
-
-I use `REGEXP` when `LIKE` is too small for the rule. `^` is the start and `$` is the end. Brackets list the allowed characters, and `*` lets that list repeat. A real dot in the pattern is written `\\.`.
-
-#### Example
-
-```sql
-SELECT name
-FROM Employees
-WHERE name REGEXP '^A';
-```
-
-| name  |
-| ----- |
-| Ali   |
-| Alina |
-
----
-
-## 6. Change stored rows with UPDATE and IF.
-
-### Answer
-
-`UPDATE` writes new values into the table. `SELECT` only reads.
-
-- `SET` names the column and the new value.
-- `IF` has three parts: a test, the value when the test is true, and the value when it is false. `IF(sex = 'm', 'f', 'm')` turns `m` into `f` and every other value into `m`.
-- `WHERE` limits which rows change. With no `WHERE`, every row is updated.
-- A `SELECT` with `IF` shows the new value and leaves the table as it is. Run that first when you want to see the swap.
-
-Use this small table for the swap.
-
-| id | name  | sex |
-| -- | ----- | --- |
-| 1  | Ali   | m   |
-| 2  | Sara  | f   |
-| 3  | Bilal | m   |
-
-### Interview
-
-I swap two stored values with `UPDATE` and `IF`: `UPDATE Staff SET sex = IF(sex = 'm', 'f', 'm')`. `IF` picks `f` when the current value is `m`, and `m` otherwise. I check the swap with a `SELECT` before I write it.
-
-#### Example
-
-```sql
-SELECT name, IF(sex = 'm', 'f', 'm') AS swapped
-FROM Staff;
-```
-
-| name  | swapped |
-| ----- | ------- |
-| Ali   | f       |
-| Sara  | m       |
-| Bilal | f       |
-
-```sql
-UPDATE Staff
-SET sex = IF(sex = 'm', 'f', 'm');
-```
-
----
-
-## Practice
-
-Solve these yourself on the table above. Interviewers ask them with `WHERE`, `IN`, `LIKE`, `ORDER BY`, and `LIMIT`.
-
-### Task 1. Employees in department 10 or department 30 who earn more than 50,000.
-
-```sql
-SELECT *
-FROM employees
-WHERE salary > 50000
-   AND department_id IN (10,30);
-```
-
-### Task 2. Employees whose names start with A, highest salary first.
-
-```sql
-SELECT *
-FROM employees
-WHERE name LIKE "A%"
-   ORDER BY salary DESC;
-```
-
-### Task 3. The three lowest-paid employees.
-
-```sql
-SELECT *
-FROM employees
 ORDER BY salary
 LIMIT 3;
+```
+
+### REGEXP
+
+`REGEXP` matches text against a pattern. It belongs in `WHERE`. `LIKE` has `%` and `_`. `REGEXP` has a larger set of marks.
+
+- `^` means the start of the text. `$` means the end.
+- `[A-Za-z]` means one letter. `[0-9]` means one digit. A list inside `[]` means one character from that list.
+- `*` means the piece just before it can repeat, including zero times.
+- A plain `.` means any one character. A real dot is written `\\.`.
+- On a typical MySQL collation the test ignores case.
+- A mail rule is one pattern built from these marks: start with a letter, then any run of letters, digits, `_`, `.`, or `-`, then the exact ending `@leetcode.com`.
+
+```sql
+'^[A-Za-z][A-Za-z0-9_.-]*@leetcode\\.com$'
+```
+
+### UPDATE and IF
+
+`UPDATE` writes new values into the stored table. `SELECT` only reads.
+
+- `SET` names the column and the new value.
+- `WHERE` limits which rows change. With no `WHERE`, every row is updated.
+- `IF` has three parts: a test, the value when the test is true, and the value when it is false.
+- `IF(sex = 'm', 'f', 'm')` turns `m` into `f` and every other stored value into `m`.
+- A `SELECT` that uses `IF` shows the new value and leaves the table unchanged.
+
+```sql
+UPDATE Salary
+SET sex = IF(sex = 'm', 'f', 'm');
 ```
 
 ---
 
 ## LeetCode
 
-The words above are enough for these four. Write each query yourself, then paste it into LeetCode and choose MySQL.
+The theory above is enough for these four. Write each query yourself, then paste it into LeetCode and choose MySQL.
 
 ### 1. 2377. Sort the Olympic Table
 

@@ -2,170 +2,91 @@
 
 **Topic:** GROUP BY
 
-Use this table for the first two queries.
-
-| employee_id | name   | salary | department_id |
-| ----------- | ------ | ------ | ------------- |
-| 1           | Ali    | 40000  | 10            |
-| 2           | Bilal  | 60000  | 20            |
-| 3           | Alina  | 75000  | 10            |
-| 4           | Hassan | 30000  | 30            |
-| 5           | Sara   | 90000  | 20            |
-| 6           | Usman  | 55000  | 10            |
-| 7           | Hina   | 48000  | 40            |
+The theory below is the whole toolset for today. The LeetCode problems come after it.
 
 ---
 
-## 1. One row per group, sorted.
+## Theory
 
-### Answer
+### GROUP BY
 
-`GROUP BY` collapses matching rows into one result row. `COUNT` then counts inside that group.
+`GROUP BY` collapses rows that share a value into one result row.
 
-- `GROUP BY department_id` makes four rows: 10, 20, 30, and 40.
-- Department 10 has Ali, Alina, and Usman, so `COUNT(*)` is 3.
-- `ORDER BY department_id` sorts those finished groups from low id to high id.
-- `WHERE` would drop people before the groups are built. This query has no `WHERE`, so all seven people are counted.
-- A column in the `SELECT` is either in the `GROUP BY` or inside an aggregate.
+- `GROUP BY department_id` makes one row for each department.
+- `GROUP BY user_id` makes one row for each user.
+- Two columns make one row per pair. `GROUP BY date_id, make_name` is one row for each date-and-make combination.
+- Without `GROUP BY`, `COUNT`, `SUM`, `AVG`, `MIN`, and `MAX` return one number for the whole table.
 
-### Interview
+### Aggregates inside a group
 
-I count per group with `GROUP BY`: `SELECT department_id, COUNT(*) FROM Employees GROUP BY department_id ORDER BY department_id`. Department 10 has 3 people. The sort comes after the groups are built.
+An aggregate is a function that turns many values into one value. After `GROUP BY`, it runs once per group.
 
-#### Example
+- `COUNT(*)` counts the rows in the group.
+- `COUNT(column)` counts rows where that column is not `NULL`.
+- `COUNT(DISTINCT column)` counts different values. A repeated value is counted once.
+- `SUM(column)` adds the values. `AVG(column)` averages them. Both skip `NULL`.
+- `MIN(column)` is the smallest value in the group. `MAX(column)` is the largest.
+- `AS` names the result, so the header can be `followers` instead of `COUNT(*)`.
 
-```sql
-SELECT department_id, COUNT(*) AS people
-FROM Employees
-GROUP BY department_id
-ORDER BY department_id;
-```
+### What a grouped SELECT may contain
 
-| department_id | people |
-| ------------- | ------ |
-| 10            | 3      |
-| 20            | 2      |
-| 30            | 1      |
-| 40            | 1      |
+Every column in the `SELECT` is either in the `GROUP BY` or inside an aggregate.
 
----
+- `SELECT department_id, COUNT(*)` is valid. The id is grouped, and the count is an aggregate.
+- `SELECT name, COUNT(*)` with `GROUP BY department_id` is rejected. `name` is neither grouped nor aggregated, and one department can hold many names.
 
-## 2. Keep the group with the most rows.
+### Clause order
 
-### Answer
+The clauses run in a fixed order.
 
-`ORDER BY COUNT(*) DESC` sorts groups from the largest count to the smallest. `LIMIT 1` keeps the first of those groups.
+1. `FROM` chooses the table.
+2. `WHERE` drops rows. This happens before any group exists, so `WHERE` cannot use `COUNT` or `SUM`.
+3. `GROUP BY` builds the groups from the rows that remain.
+4. `HAVING` drops groups. Tomorrow's topic. It is the filter that is allowed to use an aggregate.
+5. `SELECT` computes the aggregates and the output columns.
+6. `ORDER BY` sorts the finished groups.
+7. `LIMIT` keeps the first of those sorted groups.
 
-- Department 10 has 3 people. Department 20 has 2. The other two have 1. So department 10 is the largest.
-- `LIMIT 1` returns one row. If two departments shared the largest count, this query would return one of them.
-- The count in `ORDER BY` can be the same `COUNT(*)` used in the `SELECT`.
+### Sorting groups
 
-### Interview
+`ORDER BY` comes after `GROUP BY`. It sorts groups, and it may sort by an aggregate.
 
-The biggest group is `GROUP BY`, then `ORDER BY COUNT(*) DESC`, then `LIMIT 1`. On this table that is department 10, with 3 people.
+- `ORDER BY user_id` sorts the groups from low id to high id. That direction is the default.
+- `ORDER BY COUNT(*) DESC` sorts from the largest group to the smallest.
+- `DESC` applies to the item it follows. A second item breaks ties: `ORDER BY COUNT(*) DESC, user_id`.
+- `LIMIT 1` after a descending count keeps the single largest group. If two groups share that count, one of them is returned.
 
-#### Example
+### DATE_FORMAT
 
-```sql
-SELECT department_id, COUNT(*) AS people
-FROM Employees
-GROUP BY department_id
-ORDER BY COUNT(*) DESC
-LIMIT 1;
-```
+`DATE_FORMAT` turns a date into text. The second argument is a pattern of marks.
 
-| department_id | people |
-| ------------- | ------ |
-| 10            | 3      |
-
----
-
-## 3. Group dates by month with DATE_FORMAT.
-
-### Answer
-
-`DATE_FORMAT` turns a date into text. `'%Y-%m'` is the four-digit year, a hyphen, and the two-digit month. `2020-01-15` becomes `2020-01`.
-
-- Group by that text and each month is one row.
-- `COUNT(DISTINCT order_id)` counts different orders in the month. `COUNT(DISTINCT customer_id)` counts different customers.
-- The same expression belongs in the `SELECT` and in the `GROUP BY`.
-- January has orders 1 and 2, both for customer 1, so the month has 2 orders and 1 customer. February has orders 3 and 4 for customers 2 and 1, so 2 orders and 2 customers.
-
-Orders:
-
-| order_id | customer_id | order_date |
-| -------- | ----------- | ---------- |
-| 1        | 1           | 2020-01-15 |
-| 2        | 1           | 2020-01-20 |
-| 3        | 2           | 2020-02-01 |
-| 4        | 1           | 2020-02-03 |
-
-### Interview
-
-I group a date by month with `DATE_FORMAT(order_date, '%Y-%m')`. `%Y` is the year and `%m` is the month. I put that expression in the `SELECT` and in the `GROUP BY`, then count the different orders and the different customers.
-
-#### Example
+- `%Y` is the four-digit year. `%m` is the month from `01` to `12`. `%d` is the day from `01` to `31`.
+- `'%Y-%m'` turns `2020-01-15` into the text `2020-01`.
+- Grouping by that text makes one group per month. The same expression goes in the `SELECT` and in the `GROUP BY`.
+- `YEAR(order_date)` returns the year as a number. `MONTH(order_date)` returns the month as a number. `DATE_FORMAT` is the one that builds a single text key such as `2020-01`.
 
 ```sql
-SELECT DATE_FORMAT(order_date, '%Y-%m') AS month,
-       COUNT(DISTINCT order_id) AS orders,
-       COUNT(DISTINCT customer_id) AS customers
-FROM Orders
-GROUP BY DATE_FORMAT(order_date, '%Y-%m');
+DATE_FORMAT(order_date, '%Y-%m')
 ```
 
-| month   | orders | customers |
-| ------- | ------ | --------- |
-| 2020-01 | 2      | 1         |
-| 2020-02 | 2      | 2         |
+### GROUP_CONCAT
 
----
+`GROUP_CONCAT` joins the values of one group into a single text cell.
 
-## 4. Put a group's values into one cell with GROUP_CONCAT.
-
-### Answer
-
-`GROUP_CONCAT` joins the values of a group into one text cell.
-
-- `DISTINCT` drops a repeated product before the join.
-- `ORDER BY product` sorts the names inside the cell.
-- `SEPARATOR ','` puts a comma between names. With no separator, MySQL uses a comma anyway.
-- On 30 May the products are Headphone and Keyboard. Sorted, the cell is `Headphone,Keyboard`.
-- On 1 June the only product is Book, and the second Book row is removed by `DISTINCT`. `COUNT(DISTINCT product)` is 2 on 30 May and 1 on 1 June.
-
-Activities:
-
-| sell_date  | product   |
-| ---------- | --------- |
-| 2020-05-30 | Keyboard  |
-| 2020-05-30 | Headphone |
-| 2020-06-01 | Book      |
-| 2020-06-01 | Book      |
-
-### Interview
-
-I list a group's values in one cell with `GROUP_CONCAT(DISTINCT product ORDER BY product SEPARATOR ',')`. `DISTINCT` drops repeats, `ORDER BY` sorts inside the cell, and the separator is the comma. I pair it with `COUNT(DISTINCT product)` when the question also wants the count.
-
-#### Example
+- `DISTINCT` drops a repeated value before the join.
+- `ORDER BY` inside the function sorts the values inside the cell. This sort is separate from the `ORDER BY` that sorts the result rows.
+- `SEPARATOR ','` puts a comma between the values. A comma is also the default when no separator is written.
+- `COUNT(DISTINCT column)` can sit beside it when the question wants both the count and the list.
 
 ```sql
-SELECT sell_date,
-       COUNT(DISTINCT product) AS num_sold,
-       GROUP_CONCAT(DISTINCT product ORDER BY product SEPARATOR ',') AS products
-FROM Activities
-GROUP BY sell_date;
+GROUP_CONCAT(DISTINCT product ORDER BY product SEPARATOR ',')
 ```
-
-| sell_date  | num_sold | products           |
-| ---------- | -------- | ------------------ |
-| 2020-05-30 | 2        | Headphone,Keyboard |
-| 2020-06-01 | 1        | Book               |
 
 ---
 
 ## LeetCode
 
-The words above are enough for these four. Write each query yourself, then paste it into LeetCode and choose MySQL.
+The theory above is enough for these four. Write each query yourself, then paste it into LeetCode and choose MySQL.
 
 ### 1. 1729. Find Followers Count
 
