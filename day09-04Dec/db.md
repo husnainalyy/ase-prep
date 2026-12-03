@@ -46,7 +46,7 @@ A primary key identifies a row inside its own table. A foreign key points at a p
 
 ### Interview
 
-A primary key identifies one row and cannot be null or repeated. A foreign key is a copy of that key in another table, used to point back. Joins match the foreign key to the primary key. The foreign key may repeat and, when the link is optional, may be null.
+A primary key identifies one row and cannot be null or repeated. A foreign key is a copy of that key in another table, used to point back. Joins match the foreign key to the primary key. The foreign key may repeat and, when the link is optional, may be null n.
 
 #### Example
 
