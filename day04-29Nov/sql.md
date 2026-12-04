@@ -77,34 +77,34 @@ SET sex = IF(sex = 'm', 'f', 'm');
 
 The theory above is enough for these four. Write each query yourself, then paste it into LeetCode and choose MySQL.
 
-### 1. 2377. Sort the Olympic Table
-
-Easy. `Olympic` has the country and its gold, silver, and bronze counts. Sort by gold, then silver, then bronze, all high to low. Break a remaining tie by country name from A to Z.
-
-```sql
-
-```
-
-### 2. 620. Not Boring Movies
+### 1. 620. Not Boring Movies
 
 Easy. `Cinema(id, movie, description, rating)`. Keep rows with an odd id whose description is not `boring`. Sort by rating from high to low.
 
 ```sql
-
+SELECT *
+FROM Cinema
+WHERE MOD(id,2)=1 AND description NOT LIKE 'boring'
+ORDER BY rating DESC;
 ```
 
-### 3. 1517. Find Users With Valid E-Mails
+### 2. 1517. Find Users With Valid E-Mails
 
 Easy. `Users(user_id, name, mail)`. Keep users whose mail starts with a letter, then contains only letters, digits, `_`, `.`, or `-`, and ends with `@leetcode.com`.
 
 ```sql
-
+SELECT
+    user_id, name, mail
+FROM Users
+WHERE
+mail COLLATE utf8mb3_bin REGEXP '^[A-Za-z][A-Za-z0-9_.-]*@leetcode\\.com$'
 ```
 
-### 4. 627. Swap Sex of Employees
+### 3. 627. Swap Sex of Employees
 
 Easy. `Salary(id, name, sex, salary)`. Swap `m` and `f` in the stored sex column.
 
 ```sql
-
+UPDATE Salary
+SET sex = IF(sex = 'm', 'f', 'm');
 ```

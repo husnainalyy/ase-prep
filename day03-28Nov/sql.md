@@ -83,6 +83,12 @@ The theory above is enough for these four. Write each query yourself, then paste
 Easy. `Triangle(x, y, z)`. Return the three sides, and `Yes` or `No` for whether those sides form a triangle.
 
 ```sql
+SELECT x,y,z,
+    CASE
+        WHEN x + y > z AND x + z > y AND y + z > x THEN "Yes"
+        ELSE 'No'
+    END AS triangle
+FROM Triangle
 
 ```
 
@@ -91,7 +97,13 @@ Easy. `Triangle(x, y, z)`. Return the three sides, and `Yes` or `No` for whether
 Easy. `Employees(employee_id, name, salary)`. The bonus equals the salary when the id is odd and the name does not start with `M`. Otherwise the bonus is 0. Sort by `employee_id`.
 
 ```sql
-
+SELECT employee_id,
+    CASE
+        WHEN employee_id % 2 = 1 AND name NOT LIKE 'M%' THEN salary
+        ELSE 0
+    END AS bonus
+FROM  Employees
+ORDER BY employee_id;
 ```
 
 ### 3. 1795. Rearrange Products Table
@@ -99,13 +111,19 @@ Easy. `Employees(employee_id, name, salary)`. The bonus equals the salary when t
 Easy. `Products(product_id, store1, store2, store3)`. Turn the three store columns into rows of product id, store, and price. Leave out a store whose price is empty.
 
 ```sql
+SELECT product_id, 'store1' AS store, store1 as price
+FROM Products
+WHERE store1 IS NOT NULL
 
-```
+UNION ALL
 
-### 4. 2082. The Number of Rich Customers
+SELECT product_id, 'store2' AS store, store2 AS price
+FROM Products
+WHERE store2 IS NOT NULL
 
-Easy. `Store(bill_id, customer_id, amount)`. Count how many different customers have at least one bill strictly above 500.
+UNION ALL
 
-```sql
-
+SELECT product_id, 'store3' AS store, store3 AS price
+FROM Products
+WHERE store3 IS NOT NULL
 ```

@@ -78,27 +78,18 @@ GROUP BY date_id, make_name
 
 The theory above is enough for these four. Write each query yourself, then paste it into LeetCode and choose MySQL.
 
-### 1. 1173. Immediate Food Delivery I
-
-Easy. `Delivery` has `order_date` and `customer_pref_delivery_date`. An order is immediate when those two dates are equal. Return the percentage of immediate orders, rounded to 2 places.
-
-```sql
-
-```
-
-### 2. 2985. Calculate Compressed Mean
-
-Easy. Each row is an `item_count` and how many orders had that count. Return the mean number of items per order, rounded to 2 places. The mean is the total items divided by the total orders.
-
-```sql
-
-```
-
 ### 3. 1211. Queries Quality and Percentage
 
 Easy. `Queries(query_name, result, position, rating)`. For each query name, return the average of `rating / position`, and the percentage of rows whose rating is under 3. Round both to 2 places.
 
 ```sql
+SELECT
+    query_name,
+    ROUND(AVG(rating / position), 2) AS quality,
+    ROUND(AVG(CASE WHEN rating < 3 THEN 100 ELSE 0 END), 2) AS poor_query_percentage
+FROM Queries
+WHERE query_name IS NOT NULL
+GROUP BY query_name;
 
 ```
 
@@ -107,5 +98,10 @@ Easy. `Queries(query_name, result, position, rating)`. For each query name, retu
 Easy. `DailySales(date_id, make_name, lead_id, partner_id)`. For each date and make, count the different leads and the different partners.
 
 ```sql
-
+SELECT date_id,
+    make_name,
+    COUNT(DISTINCT lead_id) AS unique_leads,
+    COUNT(DISTINCT partner_id) AS unique_partners
+FROM DailySales
+GROUP BY date_id, make_name;
 ```

@@ -77,7 +77,10 @@ The theory above is enough for these four. Write each query yourself, then paste
 Easy. `Activity(player_id, device_id, event_date, games_played)`. For each player, return the date of their first login.
 
 ```sql
-
+SELECT player_id,
+    MIN(event_date)AS first_login
+FROM Activity
+GROUP BY player_id;
 ```
 
 ### 2. 1890. The Latest Login in 2020
@@ -85,7 +88,11 @@ Easy. `Activity(player_id, device_id, event_date, games_played)`. For each playe
 Easy. `Logins(user_id, time_stamp)`. For each user, return the latest login during 2020.
 
 ```sql
-
+SELECT user_id,
+    MAX(time_stamp) AS last_stamp
+FROM Logins
+WHERE YEAR(time_stamp) = 2020
+GROUP BY user_id;
 ```
 
 ### 3. 1741. Find Total Time Spent by Each Employee
@@ -93,7 +100,12 @@ Easy. `Logins(user_id, time_stamp)`. For each user, return the latest login duri
 Easy. `Employees(emp_id, event_day, in_time, out_time)`. Time spent on a row is `out_time - in_time`. Return the total time for each employee on each day.
 
 ```sql
-
+SELECT
+    event_day AS day,
+    emp_id,
+    SUM(out_time - in_time) AS total_time
+FROM Employees
+GROUP BY event_day, emp_id;
 ```
 
 ### 4. 2356. Number of Unique Subjects Taught by Each Teacher
@@ -101,5 +113,9 @@ Easy. `Employees(emp_id, event_day, in_time, out_time)`. Time spent on a row is 
 Easy. `Teacher(teacher_id, subject_id, dept_id)`. For each teacher, count how many different subjects they teach.
 
 ```sql
-
+SELECT
+    teacher_id,
+    COUNT(DISTINCT subject_id) AS cnt
+FROM Teacher
+GROUP BY teacher_id;
 ```

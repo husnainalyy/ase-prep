@@ -93,7 +93,12 @@ The theory above is enough for these four. Write each query yourself, then paste
 Easy. `Followers(user_id, follower_id)`. Count the followers of each user and sort by `user_id`.
 
 ```sql
-
+SELECT
+    user_id,
+    COUNT(follower_id) AS followers_count
+FROM Followers
+GROUP BY user_id
+ORDER BY user_id ASC;
 ```
 
 ### 2. 586. Customer Placing the Largest Number of Orders
@@ -101,15 +106,12 @@ Easy. `Followers(user_id, follower_id)`. Count the followers of each user and so
 Easy. `Orders(order_number, customer_number)`. Return the customer who placed the most orders.
 
 ```sql
-
-```
-
-### 3. 1565. Unique Orders and Customers Per Month
-
-Easy. For each month, count the different order ids and the different customer ids.
-
-```sql
-
+SELECT
+    customer_number
+FROM Orders
+GROUP BY customer_number
+ORDER BY COUNT(order_number) DESC
+LIMIT 1;
 ```
 
 ### 4. 1484. Group Sold Products By The Date
@@ -117,5 +119,10 @@ Easy. For each month, count the different order ids and the different customer i
 Easy. `Activities(sell_date, product)`. For each date, count the different products and list their names in one cell, in alphabetical order.
 
 ```sql
-
+SELECT
+    sell_date,
+    COUNT(DISTINCT product) AS num_sold,
+    GROUP_CONCAT(DISTINCT product ORDER BY product ASC) AS products
+FROM Activities
+GROUP BY sell_date;
 ```
