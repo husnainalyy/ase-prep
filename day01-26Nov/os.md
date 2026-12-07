@@ -10,7 +10,7 @@
 
 An operating system is the main program that runs the computer. It manages the hardware and gives every other program a safe way to use it.
 
-- It sits between you and the hardware. You do not talk to the processor or the disk yourself.
+- It sits between you and the hardware. You do not talk to the processor or the disk yourself..
 - It shares the CPU, memory, storage, and devices among the programs that are open.
 - It starts programs, stops them, and keeps one program from breaking another.
 - Windows, Linux, macOS, and Android are operating systems.
