@@ -127,7 +127,9 @@ The words above are enough for these four. Write each query yourself, then paste
 Easy. `Person(personId, lastName, firstName)` and `Address(addressId, personId, city, state)`. Return every person. When the person has no address, city and state stay null.
 
 ```sql
-
+SELECT p.firstName, p.lastName, a.city, a.state
+FROM Person p
+LEFT JOIN Address a ON p.personId = a.personId;
 ```
 
 ### 2. 1068. Product Sales Analysis I
@@ -135,7 +137,9 @@ Easy. `Person(personId, lastName, firstName)` and `Address(addressId, personId, 
 Easy. `Sales(sale_id, product_id, year, quantity, price)` and `Product(product_id, product_name)`. Return the product name, year, and price for each sale.
 
 ```sql
-
+SELECT p.product_name, s.year, s.price
+FROM Sales s
+JOIN Product p ON s.product_id = p.product_id;
 ```
 
 ### 3. 1378. Replace Employee ID With The Unique Identifier
@@ -143,7 +147,9 @@ Easy. `Sales(sale_id, product_id, year, quantity, price)` and `Product(product_i
 Easy. `Employees(id, name)` and `EmployeeUNI(id, unique_id)`. Return the unique id and the name. An employee with no unique id still appears, with a null unique id.
 
 ```sql
-
+SELECT u.unique_id, e.name
+FROM Employees e
+LEFT JOIN EmployeeUNI u ON e.id = u.id;
 ```
 
 ### 4. 577. Employee Bonus
@@ -151,5 +157,8 @@ Easy. `Employees(id, name)` and `EmployeeUNI(id, unique_id)`. Return the unique 
 Easy. `Employee(empId, name, supervisor, salary)` and `Bonus(empId, bonus)`. Return the name and bonus for employees whose bonus is under 1000 or missing.
 
 ```sql
-
+SELECT e.name, b.bonus
+FROM Employee e
+LEFT JOIN Bonus b ON e.empId = b.empId
+WHERE b.bonus < 1000 OR b.bonus IS NULL;
 ```

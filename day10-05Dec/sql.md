@@ -157,7 +157,11 @@ The words above are enough for these four. Write each query yourself, then paste
 Easy. `Visits(visit_id, customer_id)` and `Transactions(transaction_id, visit_id, amount)`. For each customer, count the visits that have no transaction.
 
 ```sql
-
+SELECT v.customer_id, COUNT(*) AS count_no_trans
+FROM Visits v
+LEFT JOIN Transactions t ON v.visit_id = t.visit_id
+WHERE t.transaction_id IS NULL
+GROUP BY v.customer_id;
 ```
 
 ### 2. 183. Customers Who Never Order
@@ -165,7 +169,10 @@ Easy. `Visits(visit_id, customer_id)` and `Transactions(transaction_id, visit_id
 Easy. `Customers(id, name)` and `Orders(id, customerId)`. Return the customers who have no order.
 
 ```sql
-
+SELECT c.name AS Customers
+FROM Customers c
+LEFT JOIN Orders o ON c.id = o.customerId
+WHERE o.id IS NULL;
 ```
 
 ### 3. 607. Sales Person
@@ -173,13 +180,26 @@ Easy. `Customers(id, name)` and `Orders(id, customerId)`. Return the customers w
 Easy. `SalesPerson`, `Company`, and `Orders`. Return salespeople who have no order with the company named `RED`.
 
 ```sql
-
+SELECT s.name
+FROM SalesPerson s
+WHERE s.sales_id NOT IN (
+    SELECT o.sales_id
+    FROM Orders o
+    JOIN Company c ON o.com_id = c.com_id
+    WHERE c.name = 'RED'
+);
 ```
 
 ### 4. 1607. Sellers With No Sales
 
-Easy. Return sellers who have no order in 2020.
+Easy. `Seller(seller_id, seller_name)` and `Orders(order_id, sale_date, seller_id, ...)`. Return sellers who have no order in 2020. Sort by seller name.
 
 ```sql
-
+SELECT s.seller_name
+FROM Seller s
+LEFT JOIN Orders o
+  ON s.seller_id = o.seller_id
+ AND YEAR(o.sale_date) = 2020
+WHERE o.order_id IS NULL
+ORDER BY s.seller_name;
 ```

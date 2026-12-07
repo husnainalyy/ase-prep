@@ -124,7 +124,10 @@ The words above are enough for these four. Write each query yourself, then paste
 Easy. `Courses(student, class)`. Return classes that have at least 5 students.
 
 ```sql
-
+SELECT class
+FROM Courses
+GROUP BY class
+HAVING COUNT(DISTINCT student) >= 5;
 ```
 
 ### 2. 619. Biggest Single Number
@@ -132,7 +135,13 @@ Easy. `Courses(student, class)`. Return classes that have at least 5 students.
 Easy. `MyNumbers(num)`. A single number appears once. Return the largest one, or `NULL` when every number repeats.
 
 ```sql
-
+SELECT MAX(num) AS num
+FROM (
+    SELECT num
+    FROM MyNumbers
+    GROUP BY num
+    HAVING COUNT(*) = 1
+) singles;
 ```
 
 ### 3. 1050. Actors and Directors Who Cooperated At Least Three Times
@@ -140,13 +149,20 @@ Easy. `MyNumbers(num)`. A single number appears once. Return the largest one, or
 Easy. `ActorDirector(actor_id, director_id, timestamp)`. Return actor and director pairs who worked together at least three times.
 
 ```sql
-
+SELECT actor_id, director_id
+FROM ActorDirector
+GROUP BY actor_id, director_id
+HAVING COUNT(*) >= 3;
 ```
 
 ### 4. 1322. Ads Performance
 
-Easy. `Ads(ad_id, user_id, action)`. `action` is `Clicked` or `Viewed`. CTR is clicks divided by clicks plus views, times 100. Ignore ads that were never clicked or viewed. Round to 2 places. Sort by CTR from high to low, then by `ad_id`.
+Easy. `Ads(ad_id, user_id, action)`. `action` is `Clicked` or `Viewed`. CTR is clicks divided by clicks plus views, times 100. An ad that was never clicked or viewed has a CTR of 0. Round to 2 places. Sort by CTR from high to low, then by `ad_id`.
 
 ```sql
-
+SELECT ad_id,
+       IFNULL(ROUND(SUM(action = 'Clicked') / SUM(action IN ('Clicked', 'Viewed')) * 100, 2), 0) AS ctr
+FROM Ads
+GROUP BY ad_id
+ORDER BY ctr DESC, ad_id;
 ```
