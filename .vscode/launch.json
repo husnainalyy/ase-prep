@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "lldb",
+      "request": "launch",
+      "args": [],
+      "cwd": "/Users/husnainali/Documents/30-day-prep/day12-10Dec",
+      "program": "/Users/husnainali/Documents/30-day-prep/day12-10Dec/build/Debug/outDebug"
+    }
+  ]
+}
