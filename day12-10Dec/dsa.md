@@ -377,6 +377,7 @@ public:
         Node* nextNode = nullptr;
         Node* oldHead = head;
 
+
         while(current != nullptr){
 
             nextNode = current->next;
