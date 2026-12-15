@@ -386,6 +386,8 @@ public:
             current=nextNode;
         }
 
+
+
          head = prev;
     tail = oldHead;
 

@@ -1,0 +1,3 @@
+ecommerce/core/EmailSender.class
+ecommerce/core/OrderProcessor.class
+ecommerce/core/SmtpEmailSender.class
